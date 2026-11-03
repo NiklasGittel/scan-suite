@@ -23,10 +23,10 @@ async function main() {
       {
         ownerId: user.id,
         hostname: 'example.com',
-        status: 'verified',
-        verifiedMethod: 'meta',
-        verifiedAt: minutesAgo(2880),
-        lastCheckedAt: minutesAgo(30),
+        verificationStatus: 'verified',
+        verificationMethod: 'meta',
+        verificationSucceededAt: minutesAgo(2880),
+        verificationLastCheckedAt: minutesAgo(30),
       },
       { ownerId: user.id, hostname: 'localhost.test' },
     ])

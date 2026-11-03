@@ -1,11 +1,11 @@
 import { Channel } from "amqplib";
-
-export const SCANS_EXCHANGE = 'scans';
-export const SCANS_DL_EXCHANGE = 'scans.dl';
+import { SCANS_EXCHANGE, SCANS_DL_EXCHANGE, SITE_EXCHANGE, SITE_DL_EXCHANGE } from "./constants";
 
 const exchanges = [
     { name: SCANS_EXCHANGE, type: 'topic', durable: true },
-    { name: SCANS_DL_EXCHANGE, type: 'topic', durable: true }
+    { name: SCANS_DL_EXCHANGE, type: 'topic', durable: true },
+    { name: SITE_EXCHANGE, type: 'topic', durable: true },
+    { name: SITE_DL_EXCHANGE, type: 'topic', durable: true },
 ];
 
 /// Ensures that the necessary exchanges and queues are initialized in the message broker. Idempotent.

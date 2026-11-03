@@ -1,7 +1,8 @@
 import { sql } from 'drizzle-orm';
-import { pgTable, uuid, text, timestamp, pgEnum, unique, boolean, check, index } from 'drizzle-orm/pg-core';
+import { pgTable, uuid, text, timestamp, pgEnum, unique, boolean, check, index, integer } from 'drizzle-orm/pg-core';
 
-export const siteStatus = pgEnum('site_status', ['pending', 'verified', 'expired']);
+export const verificationStatus = pgEnum('verification_status', ['unverified', 'pending', 'verified', 'failed']);
+export const verificationFailureReason = pgEnum('verification_failure_reason', ['not_found', 'wrong_token', 'other']);
 export const verifyMethod = pgEnum('verify_method', ['dns', 'file', 'meta']);
 export const findingStatus = pgEnum('finding_status', ['open', 'closed', 'false_positive']);
 export const findingCategory = pgEnum('finding_category', ['seo', 'security', 'accessibility', 'geo', 'compliance']);
@@ -20,12 +21,17 @@ export const sites = pgTable('sites', {
     ownerId: uuid('owner_id').references(() => users.id, { onDelete: 'cascade' }),
     hostname: text('hostname').notNull().unique(),
     verificationToken: uuid('verification_token').notNull().defaultRandom(),
-    status: siteStatus('status').notNull().default('pending'),
-    verifiedMethod: verifyMethod('verified_method'),
-    verifiedAt: timestamp('verified_at', { withTimezone: true }),
-    lastCheckedAt: timestamp('last_checked_at', { withTimezone: true }),
+    verificationStatus: verificationStatus('verification_status').notNull().default('unverified'),
+    verificationMethod: verifyMethod('verification_method'),
+    verificationAttempts: integer('verification_attempts').notNull().default(0),
+    verificationLastCheckedAt: timestamp('verification_last_checked_at', { withTimezone: true }),
+    verificationNextCheckAt: timestamp('verification_next_check_at', { withTimezone: true }),
+    verificationSucceededAt: timestamp('verification_succeeded_at', { withTimezone: true }),
+    verificationFailureReason: verificationFailureReason('verification_failure_reason'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-});
+}, (table) => [
+    index('sites_verification_due_index').on(table.verificationNextCheckAt).where(sql`verification_status = 'pending'`),
+]);
 
 //TODO add scope, to prevent auto closing of findings due to narrower scope
 export const findings = pgTable('findings', {
@@ -33,7 +39,7 @@ export const findings = pgTable('findings', {
     siteId: uuid('site_id').notNull().references(() => sites.id, { onDelete: 'cascade' }),
     scannerId: uuid('scanner_id').notNull().references(() => scanners.id, { onDelete: 'restrict' }),
     firstScanId: uuid('first_scan_id').notNull().references(() => scans.id),
-    lastScanId: uuid('last_scan_id').notNull().references(() => scans.id ),
+    lastScanId: uuid('last_scan_id').notNull().references(() => scans.id),
     title: text('title').notNull(),
     description: text('description'), //What it is about
     additionalInfo: text('additional_info'), //Resources and links

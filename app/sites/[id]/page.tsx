@@ -1,4 +1,5 @@
 import { Suspense } from "react"
+import VerificationDialog from "@/features/verification/components/VerificationDialog"
 import { notFound } from "next/navigation"
 import { getSite } from "@/db/queries/sites"
 import { SiteDetails } from "@/features/sites/components/SiteDetails"
@@ -25,6 +26,7 @@ export default async ({ params }: { params: Promise<{ id: string }> }) => {
                 <SiteDetails site={site} />
                 <Suspense fallback={<FindingsTableSkeleton />}>
                     <SiteFindings id={id} />
+                    <VerificationDialog site={site} />
                 </Suspense>
             </div>
         </div>

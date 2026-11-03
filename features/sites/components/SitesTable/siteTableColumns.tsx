@@ -13,19 +13,19 @@ export const siteTableColumns = columnHelper.columns([
   columnHelper.accessor("hostname", {
     header: "Hostname",
   }),
-  columnHelper.accessor("status", {
+  columnHelper.accessor("verificationStatus", {
     header: "Status",
   }),
-  columnHelper.display({
-    id: "actions",
-    header: "",
-    cell: ({ row }) => (
-      <div className="flex justify-end">
-        {row.original.status !== "verified" && <VerificationDialog site={row.original} />}
-        <div className="invisible group-hover:visible group-focus-within:visible">
-          <DeleteSiteDialog site={row.original} />
-        </div>
-      </div>
-    )
-  }),
+  // columnHelper.display({
+  //   id: "actions",
+  //   header: "",
+  //   cell: ({ row }) => (
+  //     <div className="flex justify-end">
+  //       {row.original.verificationStatus !== "verified" && <VerificationDialog site={row.original} />}
+  //       <div className="invisible group-hover:visible group-focus-within:visible">
+  //         <DeleteSiteDialog site={row.original} />
+  //       </div>
+  //     </div>
+  //   )
+  // }),
 ])

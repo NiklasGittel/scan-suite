@@ -1,30 +1,30 @@
 "use client";
 import { Button } from "@/components/ui/button";
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Field, FieldGroup } from "@/components/ui/field";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Site, type VerifyMethod } from "@/db/types";
+import { Site, type VerificationMethod } from "@/db/types";
 import { META_VERIFY_NAME } from "@/features/verification/constants";
 import { VerifyActionError, verifySiteAction } from "../actions/verifySiteAction";
 import { Item, ItemContent, ItemDescription, ItemActions } from "@/components/ui/item";
 import { ClipboardCheckIcon, ClipboardIcon } from "lucide-react";
 
-const selectItems: Record<VerifyMethod, string> = {
+const selectItems: Record<VerificationMethod, string> = {
     dns: "DNS record",
     file: "Txt file",
     meta: "Meta tag",
 };
 
 //TODO
-const explanations: Record<VerifyMethod, string> = {
+const explanations: Record<VerificationMethod, string> = {
     dns: "Add a DNS record to your domain's DNS settings.",
     file: "Upload a verification file to your website.",
     meta: "Add a meta tag to the <head> section of your website.",
 };
 
-const getCopyValue: Record<VerifyMethod, (siteId: string) => string> = {
+const getCopyValue: Record<VerificationMethod, (siteId: string) => string> = {
     dns: (siteId) => `${siteId}`,
     file: (siteId) => `${siteId}`,
     meta: (siteId) => `<meta name=\"${META_VERIFY_NAME}\" content=\"${siteId}\" />`,
@@ -38,8 +38,8 @@ const getErrorMessage: Record<VerifyActionError, string> = {
     site_not_found: "The site could not be found."
 };
 
-const VerifyForm = ({ site }: { site: Pick<Site, "id" | "hostname"> }) => {
-    const [method, setMethod] = useState<VerifyMethod>("dns");
+const VerifyForm = ({ site, onSuccess }: { site: Pick<Site, "id" | "hostname" | "verificationToken">, onSuccess: () => void }) => {
+    const [method, setMethod] = useState<VerificationMethod>("dns");
     const [copied, setCopied] = useState(false);
     const [state, formAction, isPending] = useActionState(verifySiteAction, {});
 
@@ -48,6 +48,10 @@ const VerifyForm = ({ site }: { site: Pick<Site, "id" | "hostname"> }) => {
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
     };
+
+    useEffect(() => {
+        if (state.success) onSuccess();
+    }, [state.success, onSuccess]);
 
     return (
         <form action={formAction} className="grid gap-6">
@@ -61,8 +65,8 @@ const VerifyForm = ({ site }: { site: Pick<Site, "id" | "hostname"> }) => {
             <FieldGroup>
                 <Field>
                     <Label htmlFor="method">Verification method</Label>
-                    <Select items={Object.entries(selectItems).map(([value, label]) => ({ value, label }))} value={method} onValueChange={(value) => setMethod(value as VerifyMethod)} name="method" id="method">
-                        <SelectTrigger className="w-[180px]">
+                    <Select items={Object.entries(selectItems).map(([value, label]) => ({ value, label }))} value={method} onValueChange={(value) => setMethod(value as VerificationMethod)} name="method" id="method">
+                        <SelectTrigger className="w-[180px]" type="button">
                             <SelectValue placeholder="Verification method" />
                         </SelectTrigger>
                         <SelectContent>
@@ -77,11 +81,11 @@ const VerifyForm = ({ site }: { site: Pick<Site, "id" | "hostname"> }) => {
                 <Item variant="outline">
                     <ItemContent>
                         <ItemDescription>
-                            {getCopyValue[method](site.id)}
+                            {getCopyValue[method](site.verificationToken)}
                         </ItemDescription>
                     </ItemContent>
                     <ItemActions>
-                        <Button size="icon" variant="ghost" onClick={onCopyClick}>
+                        <Button size="icon" variant="ghost" type="button" onClick={onCopyClick}>
                             {copied ? <ClipboardCheckIcon /> : <ClipboardIcon />}
                         </Button>
                     </ItemActions>
@@ -95,12 +99,14 @@ const VerifyForm = ({ site }: { site: Pick<Site, "id" | "hostname"> }) => {
     );
 };
 
-const VerificationDialog = ({ site }: { site: Pick<Site, "id" | "hostname"> }) => {
+const VerificationDialog = ({ site }: { site: Pick<Site, "id" | "hostname" | "verificationToken"> }) => {
+    const [open, setOpen] = useState(false);
+
     return (
-        <Dialog>
+        <Dialog open={open} onOpenChange={(o, details) => { console.log("openChange", o, details?.reason); setOpen(o); }}>
             <DialogTrigger render={<Button variant="outline" size="sm">Verify</Button>} />
             <DialogContent >
-                <VerifyForm site={site} />
+                <VerifyForm site={site} onSuccess={() => setOpen(false)} />
             </DialogContent>
         </Dialog>
     );

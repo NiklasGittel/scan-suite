@@ -88,6 +88,9 @@ export function DataTable<TData extends RowData>({
                 data-state={row.getIsSelected() && "selected"}
                 className={onRowClick ? "group cursor-pointer" : "group"}
                 onClick={onRowClick && ((e) => {
+                  // Portalled content (dialogs, selects, popovers) is a React child of
+                  // the row but not a DOM descendant, so its clicks bubble here too.
+                  if (!e.currentTarget.contains(e.target as Node)) return
                   if ((e.target as HTMLElement).closest("button, a, input, [role=checkbox]")) return
                   onRowClick(row.original)
                 })}

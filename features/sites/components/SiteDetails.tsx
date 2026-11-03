@@ -4,7 +4,7 @@ export const SiteDetails = ({ site }: { site: Site }) => {
     return (
         <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <Info label="Site Id" value={site.id} />
-            <Info label="Verification status" value={site.status} />
+            <Info label="Verification status" value={site.verificationStatus} />
             <Info label="Owner" value={site?.ownerId ?? "—"} mono />
         </dl>
     );
