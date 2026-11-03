@@ -1,7 +1,7 @@
 import 'server-only';
 import { db } from '../index';
 import { sites } from '../schema';
-import { eq, and, lt, sql, isNotNull } from 'drizzle-orm';
+import { eq, and, lt, sql, isNotNull, desc } from 'drizzle-orm';
 import { VerificationMethod, VerificationFailureReason } from '../types';
 
 export const getSites = async () => {
@@ -9,8 +9,13 @@ export const getSites = async () => {
     id: sites.id,
     hostname: sites.hostname,
     verificationStatus: sites.verificationStatus,
+    verificationMethod: sites.verificationMethod,
     verificationSucceededAt: sites.verificationSucceededAt,
-  }).from(sites);
+    verificationLastCheckedAt: sites.verificationLastCheckedAt,
+    verificationNextCheckAt: sites.verificationNextCheckAt,
+    verificationFailureReason: sites.verificationFailureReason,
+    createdAt: sites.createdAt,
+  }).from(sites).orderBy(desc(sites.createdAt));
 }
 
 export const getSite = async (siteId: string) => {

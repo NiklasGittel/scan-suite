@@ -1,21 +1,37 @@
 "use client"
 
 import { createColumnHelper } from "@tanstack/react-table"
-
 import { type DataTableFeatures } from "@/components/DataTable"
 import { type SiteListItem } from "@/db/queries/sites"
-import VerificationDialog from "@/features/verification/components/VerificationDialog"
-import { DeleteSiteDialog } from "../DeleteSiteDialog"
+import { VERIFICATION_STATUS_FILTER_OPTIONS } from "@/features/sites/constants"
+import VerificationBadge from "../VerificationBadge"
 
 const columnHelper = createColumnHelper<DataTableFeatures, SiteListItem>()
 
 export const siteTableColumns = columnHelper.columns([
   columnHelper.accessor("hostname", {
     header: "Hostname",
+    filterFn: "includesString",
+    meta: { filter: { variant: "text" } },
   }),
   columnHelper.accessor("verificationStatus", {
     header: "Status",
+    filterFn: "arrHas",
+    meta: {
+      filter: { variant: "faceted", options: VERIFICATION_STATUS_FILTER_OPTIONS },
+    },
+    cell: ({ row }) => (
+      <VerificationBadge
+        status={row.original.verificationStatus}
+        method={row.original.verificationMethod}
+        failureReason={row.original.verificationFailureReason}
+        verifiedAt={row.original.verificationSucceededAt}
+        verificationLastChecked={row.original.verificationLastCheckedAt}
+        verificationNextCheck={row.original.verificationNextCheckAt}
+      />
+    ),
   }),
+  
   // columnHelper.display({
   //   id: "actions",
   //   header: "",
