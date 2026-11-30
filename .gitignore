@@ -41,3 +41,5 @@ pnpm-debug.log*
 next-env.d.ts
 
 /playground
+
+*/bin
