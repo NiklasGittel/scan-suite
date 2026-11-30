@@ -12,5 +12,8 @@ test:
 seed:
 	go run ./cmd/seed
 
+api:
+	go run ./cmd/api
+
 migrate:
 	go tool goose up
